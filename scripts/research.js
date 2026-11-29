@@ -5,11 +5,7 @@ const fs = require('fs');
 const OUT = 'research';
 const PAGES = [
   'https://nosapki.com/en/simulators/specialists_upgrade',
-  'https://nosapki.com/en/simulators/equipment_upgrade',
-  'https://nosapki.com/en/simulators/specialists_perfection',
-  'https://nosapki.com/en/items/4772',
-  'https://nosapki.com/en/items/9872',
-];
+];  // 29/11: ricontrollo probabilità SP fino a +20
 fs.mkdirSync(`${OUT}/bodies`, { recursive: true });
 (async () => {
   const browser = await chromium.launch();
