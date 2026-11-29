@@ -2,7 +2,7 @@ Items
 
 Bonuses
 
-SkillGet Life Coaching
+Skill
 
 Effects
 
@@ -12,7 +12,7 @@ NPC
 
 TS
 
-Maps
+MapsPlan Routes
 
 Simulators
 
@@ -21,7 +21,7 @@ Other
 Guest
 
 Donate ranking - last 30 days
-	jojot3	62.87 PLN
+		106.61 PLN
 	MisiePysie	20.00 PLN
 Search
  Search
@@ -79,7 +79,7 @@ Use item
 Event
 
  %
-Statistics
+ Statistics
 	Success	Soul destroyed	Failure
 +1			
 +2			
@@ -165,8 +165,8 @@ Usable items
 Adverts
 
 Discover more
-Play Tabletop RPGs
 Play MMO Games
+Play Tabletop RPGs
 Learn Game Design
  
         
@@ -186,7 +186,7 @@ They helped Cous
 Blowa friends111 Hades783
 	
 
-Translators
+ TranslatorsTry Translators
 
 ŠOTEK
 Enriqi
@@ -198,6 +198,6 @@ Cous
 †Kuroyami†
 Cous
 
-Images and sounds from NosTale belong to Gameforge / EntwellFind Stock Photos
+Images and sounds from NosTale belong to Gameforge / Entwell
 
 © 2017 - 2026 NosApki

@@ -1,376 +1,123 @@
-$(document).ready(function(){
-    $( ".timespace_rooms" ).each(function() {
-        drawRoute($(this));
+$(document).ready(function() {
+    $(document).on('click', '.js-statistic-clear-table', function() {
+        $('.simulator-statistic-tries-table input.to_clear').val(0);
+        $('.simulator-statistic-tries-table td.to_clear').html(0);
     });
 });
 
+function change_simulator_materials(array, plus, group = 0, reduce_items = {}){
+    var materials = array.materials;
+    var items = array.items;
 
-function drawRoute(map){
-    var route = map.attr('data-route').split(',');
+    $('.upgrade_materials .upgrade_material').each(function(){
+        if (plus >= 0 && plus < materials.length){
+            var slot = $(this).index();
 
-    if (route.length < 2){
-        return;
-    }
-    var room_size = map.find('.timespace_room').outerWidth();
-    var route_width = map.outerWidth();
-    var route_height = map.outerHeight();
+            if (plus in materials && slot in materials[plus]){
+                var arr_item = materials[plus][slot][group];
+                if (typeof arr_item === 'undefined'){
+                    arr_item = materials[plus][slot][0];
+                }
+    
+                if (typeof arr_item !== 'undefined'){
+                    var item_id = Object.keys(arr_item)[0];
+                    $(this).find('.js-create-material img').attr('src', items[item_id].icon);
+                    $(this).find('.js-create-material').attr('href', items[item_id].url);
+                    $(this).find('.js-create-material').attr('data-id', item_id);
+                    $(this).find('.js-create-material').attr('data-name', items[item_id].hover_name);
 
-    if (Number(map.attr('data-columns')) > 1){
-        var gap = (route_width - (room_size * Number(map.attr('data-columns')))) / (Number(map.attr('data-columns')) - 1);
-    } else {
-        var gap = (route_height - (room_size * Number(map.attr('data-rows')))) / (Number(map.attr('data-rows')) - 1);
-    }
+                    var amount = Number(arr_item[item_id]);
+                    if (item_id in reduce_items){
+                        amount *= (100 - reduce_items[item_id]) / 100;
+                    }
 
-    var rooms = [];
-    map.find(".timespace_room").each(function() {
-        var room_id = Number($(this).attr('data-id'));
-        var room_row_index = Number($(this).attr('data-row'));
-        var room_col_index = Number($(this).attr('data-column'));
-        
-        if (room_id){
-            rooms[room_id] = [room_col_index, room_row_index, []]
+                    $(this).find('.js-create-material').attr('data-material-quantity', amount);
+                    $(this).find('.material_amount').html(formatNumber(amount));
+                    $(this).find('.js-create-material').show();
+                    $(this).show();
+                } else {
+                    $(this).find('.js-create-material').hide();
+                    $(this).hide();
+                }
+            } else {
+                $(this).find('.js-create-material').hide();
+                $(this).hide();
+            }
+        } else {
+            $(this).find('.js-create-material').hide();
+            $(this).show();
+            $(this).find('.material_amount').html('-');
         }
     });
+}
 
-    var draw_line = true;
-
-    const counts = {};
-    for (p = 1; p < route.length; p++)
-    {
-        var room_id = route[p];
-        var before_room_id = route[p - 1];
-        if (!rooms[room_id]){
-            return;
+function change_simulator_chances(array, plus){
+    $('.upgrade_chances .upgrade_chance').each(function(){
+        if (plus >= 0 && plus < array.length){
+            var slot = $('.upgrade_chances .upgrade_chance').index($(this));
+            $(this).html(array[plus][slot]);
+            
+        } else {
+            $(this).html('-');
         }
-        var diff = Math.abs(rooms[room_id][0] - rooms[before_room_id][0]) + Math.abs(rooms[room_id][1] - rooms[before_room_id][1])
+    });
+}
 
-        if (diff > 1){
-            draw_line = false;
-            break;
+
+function singleUpgrade(plus, event_percent = 0){
+    event_percent = Math.round(event_percent);
+    if (event_percent < 0){ event_percent = 0; }
+
+    var rand = getRandom(0, 999999999) / 10000000;
+    
+    var check_rand = 0;
+    for(var state = 0; state < simulator_chances[plus].length; state++){
+        var percent = simulator_chances[plus][state];
+
+        check_rand += percent;
+        if (state == 0 && event_percent){
+            check_rand += percent * event_percent / 100;
         }
-        counts[room_id] = counts[room_id] ? counts[room_id] + 1 : 1;
-        if (counts[room_id] > 3){
-            draw_line = false;
-            break;
+
+
+        if (rand < check_rand){
+            return state;
         }
     }
 
-    var direction = "";
-    var roomPoint = 5;
-    var moveIt = room_size / 4 + gap / 4;
-    var X = (rooms[route[0]][0]+1)*room_size - room_size/2 + gap * rooms[route[0]][0];
-    var Y = (rooms[route[0]][1]+1)*room_size - room_size/2 + gap * rooms[route[0]][1];
+    return 2;
+}
 
+function includesAny(array, values){
+    return array.some(el => values.includes(el))
+}
 
-    var c = document.createElement('canvas');
-    c.setAttribute("class", "timespace_route");
-    c.setAttribute("width", route_width);
-    c.setAttribute("height", route_height);
-
-    map.append(c)
-
-    var ctx = c.getContext("2d");
-    ctx.shadowBlur = 2;
-    ctx.shadowColor = "#000";
-
-    if (!draw_line)
-    {
-        ctx.fillStyle = "#FFFFFF";
-        ctx.font = "bold 20px Arial";
-        
-        var rooms_order = {};
-
-        for (p = 0; p < route.length; p++)
-        {
-            var room_id = route[p];
-            if (room_id in rooms_order){
-                rooms_order[room_id].push(p + 1);
-            } else {
-                rooms_order[room_id] = [p + 1];
-            }
-            
-        }
-
-        for (const property in rooms_order)
-        {
-            var room_id = Number(property);
-            var room_number = rooms_order[room_id].join(' ');
-            var pokojLeft = rooms[room_id][0] * room_size + (room_size - ctx.measureText(room_number).width - 2) + gap * rooms[room_id][0];
-            var pokojTop = rooms[room_id][1] * room_size + (room_size - 5) + gap * rooms[room_id][1];
-
-            ctx.fillText(room_number, pokojLeft, pokojTop);
-        }
-        
-    }
-    else
-    {
-        ctx.strokeStyle = "#FFFFFF";
-        ctx.lineWidth = Math.ceil(room_size / 30);
-        ctx.beginPath();
-        ctx.lineCap = "round";
-        ctx.moveTo(X, Y);
-
-        
-        for (p = 1; p < route.length; p++)
-        {
-            
-            if (route[p] == route[p-2])
-            {
-                
-                if (direction == "p")
-                {
-                    if (roomPoint <= 3) {Y += moveIt; roomPoint += 3; rooms[route[p-1]][2].push(roomPoint);}
-                    else if (roomPoint >= 7){Y -= moveIt; roomPoint -= 3; rooms[route[p-1]][2].push(roomPoint);}
-                    else
-                    {
-                        var isUp = true;
-                        for (spr = p; spr < route.length; spr++)
-                        {
-                            if (rooms[route[spr]][1] > rooms[route[p-1]][1] || rooms[route[p-2]][2].indexOf(3) != -1)
-                            {
-                                isUp = false;
-                            }
-                        }
-                        if (isUp == true) {Y -= moveIt; roomPoint -= 3; rooms[route[p-1]][2].push(roomPoint);}
-                        else {Y += moveIt; roomPoint += 3; rooms[route[p-1]][2].push(roomPoint);}
-                    }
-                }
-                else if (direction == "l")
-                {
-                    if (roomPoint <= 3) {Y += moveIt; roomPoint += 3; rooms[route[p-1]][2].push(roomPoint);}
-                    else if (roomPoint >= 7){Y -= moveIt; roomPoint -= 3; rooms[route[p-1]][2].push(roomPoint);}
-                    else
-                    {
-                        var isUp = true;
-                        for (spr = p; spr < route.length; spr++)
-                        {
-                            if (rooms[route[spr]][1] > rooms[route[p-1]][1] || rooms[route[p-2]][2].indexOf(1) != -1)
-                            {
-                                isUp = false;
-                            }
-                        }
-                        if (isUp == true) {Y -= moveIt; roomPoint -= 3; rooms[route[p-1]][2].push(roomPoint);}
-                        else {Y += moveIt; roomPoint += 3; rooms[route[p-1]][2].push(roomPoint);}
-                    }
-                }
-                else if (direction == "d")
-                {
-                    if (roomPoint % 3 == 1) {X += moveIt; roomPoint++; rooms[route[p-1]][2].push(roomPoint);}
-                    else if (roomPoint % 3 == 0) {X -= moveIt; roomPoint--; rooms[route[p-1]][2].push(roomPoint);}
-                    else
-                    {
-                        var isLeft = true;
-                        for (spr = p; spr < route.length; spr++)
-                        {
-                            if (rooms[route[spr]][0] > rooms[route[p-1]][0] || rooms[route[p-2]][2].indexOf(9) != -1)
-                            {
-                                isLeft = false;
-                            }
-                        }
-                        if (isLeft == true) {X -= moveIt; roomPoint--; rooms[route[p-1]][2].push(roomPoint); }
-                        else {X += moveIt; roomPoint++; rooms[route[p-1]][2].push(roomPoint);}
-                    }
-                }
-                else if (direction == "u")
-                {
-                    if (roomPoint % 3 == 1) {X += moveIt; roomPoint++; rooms[route[p-1]][2].push(roomPoint);}
-                    else if (roomPoint % 3 == 0) {X -= moveIt; roomPoint--; rooms[route[p-1]][2].push(roomPoint);}
-                    else
-                    {
-                        var isLeft = true;
-                        for (spr = p; spr < route.length; spr++)
-                        {
-                            if (rooms[route[spr]][0] > rooms[route[p-1]][0] || rooms[route[p-2]][2].indexOf(7) != -1)
-                            {
-                                isLeft = false;
-                            }
-                        }
-                        if (isLeft == true) {X -= moveIt; roomPoint--; rooms[route[p-1]][2].push(roomPoint); }
-                        else {X += moveIt; roomPoint++; rooms[route[p-1]][2].push(roomPoint);}
-                    }
-                }
-                ctx.lineTo(X, Y);
-                
-                if (direction == "l"){X += moveIt*2; roomPoint -= 2; direction = "p";}
-                else if (direction == "p"){X -= moveIt*2; roomPoint += 2; direction = "l";}
-                else if (direction == "u"){Y += moveIt*2; roomPoint -= 6; direction = "d";}
-                else if (direction == "d"){Y -= moveIt*2; roomPoint += 6; direction = "u";}
-                rooms[route[p]][2].push(roomPoint);
-                ctx.lineTo(X, Y);
-                
-            }
-            else
-            {
-                
-                for (ile = 0; ile < 2; ile++)
-                {
-                    var czyDalej = false;
-                    var tmpArr = [];
-                    for (spr = p; spr < route.length; spr++)
-                    {
-                        if (tmpArr.indexOf(route[spr]) != -1){break;}
-                        if (p < route.length - 2){if (route[p-1] == route[p+1]){break;}}
-                        tmpArr.push(route[spr]);
-                        
-                        
-                        if (rooms[route[spr]][0] == rooms[route[p-1]][0])
-                        {
-                            if (roomPoint % 3 == 1)
-                            {
-                                if ((rooms[route[spr]][2].indexOf(1) != -1 && rooms[route[spr]][2].indexOf(10) != -1) || (rooms[route[spr]][2].indexOf(7) != -1 && rooms[route[spr]][2].indexOf(19) != -1)){czyDalej = true;}
-                            }
-                            else if (roomPoint % 3 == 2)
-                            {
-                                if ((rooms[route[spr]][2].indexOf(2) != -1 && rooms[route[spr]][2].indexOf(11) != -1) || (rooms[route[spr]][2].indexOf(8) != -1 && rooms[route[spr]][2].indexOf(20) != -1)){czyDalej = true;}
-                            }
-                            else if (roomPoint % 3 == 0)
-                            {
-                                if ((rooms[route[spr]][2].indexOf(3) != -1 && rooms[route[spr]][2].indexOf(12) != -1) || (rooms[route[spr]][2].indexOf(9) != -1 && rooms[route[spr]][2].indexOf(21) != -1)){czyDalej = true;}
-                            }
-                            
-                        }
-                        else if (rooms[route[spr]][1] == rooms[route[p-1]][1])
-                        {
-                            if (roomPoint <= 3)
-                            {
-                                if ((rooms[route[spr]][2].indexOf(1) != -1 && rooms[route[spr]][2].indexOf(13) != -1) || (rooms[route[spr]][2].indexOf(3) != -1 && rooms[route[spr]][2].indexOf(16) != -1)){czyDalej = true;}
-                            }
-                            else if (roomPoint <= 6)
-                            {
-                                if ((rooms[route[spr]][2].indexOf(4) != -1 && rooms[route[spr]][2].indexOf(14) != -1) || (rooms[route[spr]][2].indexOf(6) != -1 && rooms[route[spr]][2].indexOf(17) != -1)){czyDalej = true;}
-                            }
-                            else if (roomPoint <= 9)
-                            {
-                                if ((rooms[route[spr]][2].indexOf(7) != -1 && rooms[route[spr]][2].indexOf(15) != -1) || (rooms[route[spr]][2].indexOf(9) != -1 && rooms[route[spr]][2].indexOf(18) != -1)){czyDalej = true;}
-                            }
-                        }
-                    }
-                    
-                    if (czyDalej == true)
-                    {
-                            if (direction == "p"){X += moveIt; roomPoint++;}
-                            else if (direction == "l"){X -= moveIt; roomPoint--;}
-                            else if (direction == "d"){Y += moveIt; roomPoint += 3;}
-                            else if (direction == "u"){Y -= moveIt; roomPoint -= 3;}
-                            rooms[route[p-1]][2].push(roomPoint);
-                            ctx.lineTo(X, Y);
-                    }
-                }
-                
-                
-                if (rooms[route[p]][0] > rooms[route[p-1]][0])
-                {
-                    while (roomPoint % 3 != 0)
-                    {
-                        roomPoint++;
-                        rooms[route[p-1]][2].push(roomPoint);
-                        X += moveIt;;
-                    }
-                    direction = "p"
-                }
-                else if (rooms[route[p]][0] < rooms[route[p-1]][0])
-                {
-                    while (roomPoint % 3 != 1)
-                    {
-                        roomPoint--;
-                        rooms[route[p-1]][2].push(roomPoint);
-                        X -= moveIt;
-                    }	
-                    direction = "l";
-                }
-                else if (rooms[route[p]][1] > rooms[route[p-1]][1])
-                {
-                    while (roomPoint < 7) {
-                        roomPoint += 3;
-                        rooms[route[p-1]][2].push(roomPoint);
-                        Y += moveIt;
-                    }	
-                    direction = "d";
-                }
-                else if (rooms[route[p]][1] < rooms[route[p-1]][1])
-                {
-                    while (roomPoint > 3)
-                    {
-                        roomPoint -= 3;
-                        rooms[route[p-1]][2].push(roomPoint);
-                        Y -= moveIt;
-                    }
-                    direction = "u";
-                }
-                
-                if (direction == "p")
-                {
-                    X += moveIt*2; roomPoint -= 2;
-                    if (roomPoint == 1){rooms[route[p]][2].push(13); rooms[route[p-1]][2].push(16);}
-                    else if (roomPoint == 4){rooms[route[p]][2].push(14); rooms[route[p-1]][2].push(17);}
-                    else if (roomPoint == 7){rooms[route[p]][2].push(15); rooms[route[p-1]][2].push(18);}
-                }
-                else if (direction == "l")
-                {
-                    X -= moveIt*2; roomPoint += 2;
-                    if (roomPoint == 3){rooms[route[p]][2].push(16); rooms[route[p-1]][2].push(13);}
-                    else if (roomPoint == 6){rooms[route[p]][2].push(17); rooms[route[p-1]][2].push(14);}
-                    else if (roomPoint == 9){rooms[route[p]][2].push(18); rooms[route[p-1]][2].push(15);}
-                }
-                else if (direction == "d")
-                {
-                    Y += moveIt*2; roomPoint -= 6;
-                    if (roomPoint == 1){rooms[route[p]][2].push(10); rooms[route[p-1]][2].push(19);}
-                    else if (roomPoint == 2){rooms[route[p]][2].push(11); rooms[route[p-1]][2].push(20);}
-                    else if (roomPoint == 3){rooms[route[p]][2].push(12); rooms[route[p-1]][2].push(21);}
-                }
-                else if (direction == "u")
-                {
-                    Y -= moveIt*2; roomPoint += 6;
-                    if (roomPoint == 7){rooms[route[p]][2].push(19); rooms[route[p-1]][2].push(10);}
-                    else if (roomPoint == 8){rooms[route[p]][2].push(20); rooms[route[p-1]][2].push(11);}
-                    else if (roomPoint == 9){rooms[route[p]][2].push(21); rooms[route[p-1]][2].push(12);}
-                }
-                rooms[route[p]][2].push(roomPoint);
-                ctx.lineTo(X, Y);
-            }
-        }
-
-        if (direction == "u")
-        {	
-            Y -= moveIt;
-            ctx.lineTo(X, Y);
-            ctx.moveTo(X, Y-2);
-            ctx.lineTo(X - (room_size/5), Y-2 + (room_size/5));
-            ctx.moveTo(X, Y-2);
-            ctx.lineTo(X + (room_size/5), Y-2 + (room_size/5));
-        }
-        else if (direction == "d")
-        {	
-            Y += moveIt;
-            ctx.lineTo(X, Y);
-            ctx.moveTo(X, Y+2);
-            ctx.lineTo(X - (room_size/5), Y+2- (room_size/5));
-            ctx.moveTo(X, Y+2);
-            ctx.lineTo(X + (room_size/5), Y+2- (room_size/5));
-        }
-        else if (direction == "l")
-        {	
-            X -= moveIt;
-            ctx.lineTo(X, Y);
-            ctx.moveTo(X-2, Y);
-            ctx.lineTo(X-2 + (room_size/5), Y + (room_size/5));
-            ctx.moveTo(X-2, Y);
-            ctx.lineTo(X-2 + (room_size/5), Y - (room_size/5));
-        }
-        else if (direction == "p")
-        {	
-            X += moveIt;
-            ctx.lineTo(X, Y);
-            ctx.moveTo(X+2, Y);
-            ctx.lineTo(X+2 - (room_size/5), Y + (room_size/5));
-            ctx.moveTo(X+2, Y);
-            ctx.lineTo(X+2 - (room_size/5), Y - (room_size/5));
-        }
-
-            
-        ctx.stroke();
-
+function inputValue(input, max = null, min = null){
+    if (max === null && input.attr('data-max') !== undefined){
+        max = Number(input.attr('data-max'));
     }
 
+    if (min === null && input.attr('data-min') !== undefined){
+        min = Number(input.attr('data-min'));
+    }
+
+    var value = Number(input.val());
+    if (max !== null && value > max){
+        value = max;
+    } else if (min !== null && value < min){
+        value = min;
+    } else if (min === null && value < 0){
+        value = 0;
+    }
+
+    input.val(value);
+    return value;
+}
+
+//use only to 0-255 numbers!!!
+//convert -2 to 254, 2 to 2
+function byteValue(number){
+    var binary = (number >>> 0).toString(2);
+    var byte = binary.substr(binary.length - 8);
+    return parseInt(byte, 2);
 }
