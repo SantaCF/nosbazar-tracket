@@ -168,3 +168,5 @@ Piuma d'angelo
 # Coupon minigiochi: 1269 Coupon durabilità, 1270 Coupon ricompensa (premio doppio), 1271 Coupon produzione (+500 punti)
 1244
 # 1244 Pozione ricostituente divina
+9287
+# 9287 Pergamena protettiva della carta drago (upgrade SP +15/+20)
