@@ -26,6 +26,7 @@
       <option value="0">SP 1-4 e speciali</option><option value="1">SP 5-8</option><option value="2">SP 9+</option><option value="3">Leggendarie</option></select></label>
     <label class="muted">Da <select id="from"></select></label>
     <label class="muted">a <select id="to"></select></label>
+    <label class="muted"><input type="checkbox" id="evt"> Evento potenziamento, successo +<input id="evtPct" inputmode="numeric" style="width:3.5em">%</label>
   </div>
   <div class="card ctl">
     <label class="muted"><span>Prezzo SP a +0</span> <input id="p0" inputmode="numeric" placeholder="es. 2.000.000"></label>
@@ -43,30 +44,36 @@
   <h2>Cosa ti serve in media</h2>
   <div class="wrap"><table id="mats"></table></div>
   <details class="how"><summary>Come funziona</summary><p>Quantità medie su 20.000 simulazioni seguendo le scelte qui sopra. I prezzi sono quelli per comprare un lotto normale sul bazar all'ultimo giro: puoi cambiarli (es. 0 se il materiale ce l'hai già e non vuoi contarlo). "Nel 90% dei casi" è la spesa che non superi 9 volte su 10: la sfortuna conta molto, soprattutto ai livelli alti.</p></details>
-  <p class="muted">Probabilità e materiali: simulatore di nosapki.com (dati del gioco, fino a +15).</p>
+  <p class="muted">Probabilità e materiali: simulatore di nosapki.com e guida del forum ufficiale, fino a +20 (ricontrollati il 29/11). Con l'evento il successo cresce della percentuale indicata (es. +50%: 10% diventa 15%) e distruzione e fallimento calano in proporzione.</p>
 </main>
 <script src="stato.js"></script>
 <script>
-// Probabilità [successo, distrutta, fallita] % e materiali per salire a +lv (nosapki simulatore SP, 05/11/2026).
-// anime: [vnum, pezzi] per tipo di SP (1-4, 5-8, 9+, leggendarie).
+// Probabilità [successo, distrutta, fallita] % e materiali per salire a +lv (nosapki simulatore SP, ricontrollato 29/11/2026,
+// uguale alla guida del forum Gameforge thread 352). Materiali extra: lista di [vnum, pezzi] per tipo di SP (1-4, 5-8, 9+, leggendarie).
 const SP = [
-  [1, 80, 0, 20, 200000, 1, 3, [[2283, 2], [2511, 2], [2622, 2], [2622, 2]]],
-  [2, 75, 0, 25, 200000, 3, 5, [[2283, 4], [2511, 4], [2622, 4], [2622, 4]]],
-  [3, 70, 5, 25, 200000, 5, 8, [[2283, 6], [2511, 6], [2622, 6], [2622, 6]]],
-  [4, 60, 10, 30, 200000, 7, 10, [[2283, 8], [2511, 8], [2622, 8], [2622, 8]]],
-  [5, 50, 15, 35, 200000, 10, 15, [[2283, 10], [2511, 10], [2622, 10], [2622, 10]]],
-  [6, 40, 20, 40, 500000, 12, 20, [[2284, 1], [2512, 1], [2620, 1], [2620, 1]]],
-  [7, 35, 25, 40, 500000, 14, 25, [[2284, 2], [2512, 2], [2620, 2], [2620, 2]]],
-  [8, 30, 30, 40, 500000, 16, 30, [[2284, 3], [2512, 3], [2620, 3], [2620, 3]]],
-  [9, 25, 35, 40, 500000, 18, 35, [[2284, 4], [2512, 4], [2620, 4], [2620, 4]]],
-  [10, 20, 40, 40, 500000, 20, 40, [[2284, 5], [2512, 5], [2620, 5], [2620, 5]]],
-  [11, 10, 45, 45, 1000000, 22, 45, [[2285, 1], [2513, 1], [2621, 1], [2621, 1]]],
-  [12, 7, 50, 43, 1000000, 24, 50, [[2285, 2], [2513, 2], [2621, 2], [2621, 2]]],
-  [13, 5, 55, 40, 1000000, 26, 55, [[2285, 3], [2513, 3], [2621, 3], [2621, 3]]],
-  [14, 3, 60, 37, 1000000, 28, 60, [[2285, 4], [2513, 4], [2621, 4], [2621, 4]]],
-  [15, 1.5, 70, 28.5, 1000000, 30, 70, [[2285, 5], [2513, 5], [2621, 5], [2621, 5]]],
+  [1, 80, 0, 20, 200000, 1, 3, [[[2283, 2]], [[2511, 2]], [[2622, 2]], [[2622, 2]]]],
+  [2, 75, 0, 25, 200000, 3, 5, [[[2283, 4]], [[2511, 4]], [[2622, 4]], [[2622, 4]]]],
+  [3, 70, 5, 25, 200000, 5, 8, [[[2283, 6]], [[2511, 6]], [[2622, 6]], [[2622, 6]]]],
+  [4, 60, 10, 30, 200000, 7, 10, [[[2283, 8]], [[2511, 8]], [[2622, 8]], [[2622, 8]]]],
+  [5, 50, 15, 35, 200000, 10, 15, [[[2283, 10]], [[2511, 10]], [[2622, 10]], [[2622, 10]]]],
+  [6, 40, 20, 40, 500000, 12, 20, [[[2284, 1]], [[2512, 1]], [[2620, 1]], [[2620, 1]]]],
+  [7, 35, 25, 40, 500000, 14, 25, [[[2284, 2]], [[2512, 2]], [[2620, 2]], [[2620, 2]]]],
+  [8, 30, 30, 40, 500000, 16, 30, [[[2284, 3]], [[2512, 3]], [[2620, 3]], [[2620, 3]]]],
+  [9, 25, 35, 40, 500000, 18, 35, [[[2284, 4]], [[2512, 4]], [[2620, 4]], [[2620, 4]]]],
+  [10, 20, 40, 40, 500000, 20, 40, [[[2284, 5]], [[2512, 5]], [[2620, 5]], [[2620, 5]]]],
+  [11, 10, 45, 45, 1000000, 22, 45, [[[2285, 1]], [[2513, 1]], [[2621, 1]], [[2621, 1]]]],
+  [12, 7, 50, 43, 1000000, 24, 50, [[[2285, 2]], [[2513, 2]], [[2621, 2]], [[2621, 2]]]],
+  [13, 5, 55, 40, 1000000, 26, 55, [[[2285, 3]], [[2513, 3]], [[2621, 3]], [[2621, 3]]]],
+  [14, 3, 60, 37, 1000000, 28, 60, [[[2285, 4]], [[2513, 4]], [[2621, 4]], [[2621, 4]]]],
+  [15, 1.5, 70, 28.5, 1000000, 30, 70, [[[2285, 5]], [[2513, 5]], [[2621, 5]], [[2621, 5]]]],
+  // +16/+20: niente anime, servono Gemme del drago (2630); le leggendarie anche Frammenti di Dimensiolite (2748).
+  [16, 1.2, 70, 28.8, 1250000, 32, 80, [[[2630, 2]], [[2630, 2]], [[2630, 2]], [[2630, 2], [2748, 1]]]],
+  [17, 1, 70, 29, 1500000, 34, 90, [[[2630, 4]], [[2630, 4]], [[2630, 4]], [[2630, 4], [2748, 1]]]],
+  [18, 0.8, 75, 24.2, 1750000, 36, 100, [[[2630, 6]], [[2630, 6]], [[2630, 6]], [[2630, 6], [2748, 2]]]],
+  [19, 0.6, 80, 19.4, 2000000, 38, 110, [[[2630, 8]], [[2630, 8]], [[2630, 8]], [[2630, 8], [2748, 2]]]],
+  [20, 0.4, 80, 19.6, 2250000, 40, 120, [[[2630, 10]], [[2630, 10]], [[2630, 10]], [[2630, 10], [2748, 3]]]],
 ];
-const SCROLL = lv => lv <= 10 ? 1363 : 1364;   // pergamena (basso) fino a +10, (alto) da +11 a +15
+const SCROLL = lv => lv <= 10 ? 1363 : lv <= 15 ? 1364 : 9287;   // pergamena (basso) fino a +10, (alto) +11/+15, carta drago +16/+20
 const fmt = n => n == null || !isFinite(n) ? "-" : Math.round(n).toLocaleString("it-IT");
 const short = n => !isFinite(n) ? "-" : Math.abs(n) >= 1e6 ? (n / 1e6).toLocaleString("it-IT", { maximumFractionDigits: 1 }) + "M" : Math.abs(n) >= 1e3 ? Math.round(n / 1e3) + "k" : Math.round(n);
 const num = s => { const n = +String(s || "").replace(/[.\s]/g, "").replace(",", "."); return n > 0 ? n : null; };
@@ -77,7 +84,7 @@ let medal = false; try { medal = localStorage.getItem("medal") === "1"; } catch 
 const TAX = medal ? 0 : 0.005;
 
 const $ = id => document.getElementById(id);
-let st = { type: "0", from: "0", to: "10", p0: "", pTo: "", pFrom: "", price: {} };
+let st = { type: "0", from: "0", to: "10", p0: "", pTo: "", pFrom: "", price: {}, evt: false, evtPct: "50" };
 try { Object.assign(st, JSON.parse(localStorage.getItem("upg") || "{}")); } catch (e) {}
 const save = () => { try { localStorage.setItem("upg", JSON.stringify(st)); } catch (e) {} };
 const names = { 1030: "Cristallo di luna piena", 2282: "Piuma d'angelo" }, market = {};
@@ -93,15 +100,25 @@ for (const k of ["type", "from", "to", "p0", "pTo", "pFrom"]) {
     save(); draw(); });
 }
 
+$("evt").checked = !!st.evt; $("evtPct").value = st.evtPct ?? "50";
+$("evt").addEventListener("change", () => { st.evt = $("evt").checked; save(); draw(); });
+$("evtPct").addEventListener("input", () => { st.evtPct = $("evtPct").value; save(); draw(); });
+// Evento di potenziamento (29/11: +50% sui server normali, +125% su FrosTale): il successo cresce del bonus
+// (es. 10% → 15%, massimo 100%) e il resto si divide tra distrutta e fallita nella stessa proporzione di prima.
+const rates = lv => { const [, s, d, f] = SP[lv - 1], b = +String(st.evtPct || "").replace(",", ".") || 0;
+  if (!st.evt || !b) return [s, d, f];
+  const s2 = Math.min(100, s * (1 + b / 100)), k = d + f ? (100 - s2) / (d + f) : 0; return [s2, d * k, f * k]; };
+const pct = x => (+x.toFixed(2)).toLocaleString("it-IT");
 const price = v => st.price[v] != null && st.price[v] !== "" ? +st.price[v] : market[v] ?? null;
 
 // Materiali e costo di un tentativo per salire a +lv (con o senza pergamena).
 function attempt(lv, scroll) {
-  const r = SP[lv - 1], t = +st.type, [sv, sq] = r[7][t];
-  const m = { 1030: r[5], 2282: r[6], [sv]: sq }; if (scroll) m[SCROLL(lv)] = 1;
+  const r = SP[lv - 1], t = +st.type;
+  const m = { 1030: r[5], 2282: r[6] }; for (const [v, q] of r[7][t]) m[v] = q; if (scroll) m[SCROLL(lv)] = 1;
   let c = r[4]; for (const [v, q] of Object.entries(m)) c += q * (price(v) ?? NaN);
   // con la pergamena una distruzione diventa un tentativo fallito
-  return { gold: r[4], m, c, s: r[1] / 100, d: scroll ? 0 : r[2] / 100, f: (r[3] + (scroll ? r[2] : 0)) / 100 };
+  const [ps, pd, pf] = rates(lv);
+  return { gold: r[4], m, c, s: ps / 100, d: scroll ? 0 : pd / 100, f: (pf + (scroll ? pd : 0)) / 100 };
 }
 
 // Scelta ottima per livello. Senza pergamena una distruzione costa: ricomprare la SP a +0 (p0) e rifare tutto da +0.
@@ -168,13 +185,13 @@ function draw() {
   for (let lv = from + 1; lv <= to; lv++) {
     const a = S.A[lv], y = S.pol[lv], at = y ? a.y : a.n;
     const step = S.V[lv - 1] - S.V[lv];
-    h += `<tr><td>+${lv - 1} → +${lv}</td><td>${SP[lv - 1][1].toLocaleString("it-IT")}%</td><td class="hide-s">${SP[lv - 1][2]}%</td>` +
+    h += `<tr><td>+${lv - 1} → +${lv}</td><td>${pct(rates(lv)[0])}%</td><td class="hide-s">${pct(rates(lv)[1])}%</td>` +
       `<td>${a.n.d === 0 ? '<span class="muted">non serve</span>' : y ? "sì" : '<span class="warn">no</span>'}</td><td>${short(at.c)}</td><td>${short(step)}</td></tr>`;
   }
   $("steps").innerHTML = h;
   // Materiali.
   const used = new Set([1030, 2282]);
-  for (let lv = from + 1; lv <= to; lv++) { used.add(SP[lv - 1][7][+st.type][0]); if (S.pol[lv]) used.add(SCROLL(lv)); }
+  for (let lv = from + 1; lv <= to; lv++) { for (const [v] of SP[lv - 1][7][+st.type]) used.add(v); if (S.pol[lv]) used.add(SCROLL(lv)); }
   let m = `<tr><th>Materiale</th><th>Pezzi</th><th>Prezzo</th><th>Totale</th></tr>`;
   for (const v of used) {
     const q = sim ? sim.mats[v] || 0 : 0, p = price(v);
