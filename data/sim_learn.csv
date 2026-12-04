@@ -2,7 +2,7 @@ vnum,name,kind,trades,sold,med_hours,time_factor,p_sold,avg_pct,profit
 1011,Pozione ricostituente gigante,now,6,3,1.8,1.6,0.51,0.1678,6831776
 1012,Seme della potenza,now,3,3,37.2,8.72,0.76,0.5262,1314399
 1013,Pietra Gillion,hold,2,2,3.3,6.62,0.77,0.0996,1543392
-1013,Pietra Gillion,now,6,3,4.4,6.01,0.51,0.012,3008336
+1013,Pietra Gillion,now,7,3,4.4,6.16,0.46,0.0219,5147815
 1014,Polvere del sottosuolo,now,5,3,7.2,3.87,0.57,0.0798,5807425
 1016,Pietra dell'anima completa,hold,1,0,,4.11,0.46,-0.2076,-151698
 1027,Sabbia del Fiume di Tuono,now,1,0,,3.12,0.39,6.3741,260937
@@ -50,7 +50,7 @@ vnum,name,kind,trades,sold,med_hours,time_factor,p_sold,avg_pct,profit
 2213,Metallo leggendario,hold,2,2,6.3,3.9,0.77,2.0798,4676095
 2261,Gemma nera,hold,1,0,,4.11,0.46,-0.4836,-261640
 2282,Piuma d'angelo,hold,2,1,0.2,2.86,0.57,0.071,1196939
-2282,Piuma d'angelo,now,8,3,0.8,3.12,0.42,0.0093,-3159566
+2282,Piuma d'angelo,now,8,3,0.8,3.12,0.41,0.0093,-3159566
 2307,Cubetti di ghiaccio,hold,1,1,2.8,3.38,0.71,0.8919,1500208
 2307,Cubetti di ghiaccio,now,1,0,,3.12,0.39,0.058,94254
 2621,Anima raggiante degli Eroi leggendari,hold,3,2,10.9,4.72,0.64,0.3514,8031839
@@ -59,12 +59,12 @@ vnum,name,kind,trades,sold,med_hours,time_factor,p_sold,avg_pct,profit
 2630,Gemma del drago,now,8,5,6.8,4.35,0.6,0.0287,1476811
 2748,Frammenti di Dimensiolite,hold,3,3,4.5,2.87,0.81,0.2357,2439677
 2748,Frammenti di Dimensiolite,now,7,4,2.8,4.1,0.56,0.1219,4338963
-2774,Polvere di forza dimensionale di Nezarun,now,3,2,4.6,3.29,0.6,0.1115,533207
+2774,Polvere di forza dimensionale di Nezarun,now,3,2,4.6,3.29,0.59,0.1115,533207
 284,Amuleto del rafforzamento,hold,1,0,,4.11,0.46,-0.4595,-3570000
 284,Amuleto del rafforzamento,now,6,3,1.5,1.5,0.51,0.4839,4562991
 4264,Amuleto eroico della benedizione (statico),hold,2,2,4.9,4.91,0.77,0.2034,2199998
 4264,Amuleto eroico della benedizione (statico),now,3,3,0.8,1.77,0.76,122807.2652,13899979
-4340,Speedbooster magico (1 giorno),now,3,2,8.7,4.96,0.6,0.1052,871853
+4340,Speedbooster magico (1 giorno),now,3,2,8.7,4.96,0.59,0.1052,871853
 5369,Pergamena dorata protettiva dell'equipaggiamento,now,2,1,0.8,2.06,0.51,0.0259,1221007
 5500,Sigillo del raid di Lord Draco,now,2,0,,3.12,0.31,4.4341,2394020
 5512,Sigillo del raid di Glacerus,hold,2,1,1.8,2.71,0.57,-0.0015,1085979
